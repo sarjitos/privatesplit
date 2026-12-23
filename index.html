@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrivateSplit — split the bill, not your privacy</title>
+<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem;line-height:1.5}
+input,textarea,button{width:100%;padding:.6rem;margin:.3rem 0;font-size:1rem}
+pre{background:#111;color:#eee;padding:1rem;overflow:auto;border-radius:8px}</style></head>
+<body><h1>PrivateSplit</h1>
+<p>Split a group bill into private AnomaPay payment intents — and see exactly
+what a shielded payment hides, what it does not, and where the fingerprints are.
+No wallet, no keys, nothing leaves this page.</p>
+<label>Total (USD) <input id="total" type="number" value="90" min="0" step="0.01"></label>
+<label>Members (one per line, optional weight after comma)
+<textarea id="members" rows="4">Ana
+Budi
+Citra,2</textarea></label>
+<button id="go">Plan private split</button>
+<pre id="out">…</pre>
+<script type="module">
+import { planSplit } from "./core.mjs";
+document.getElementById("go").onclick = () => {
+  const totalCents = Math.round(parseFloat(document.getElementById("total").value) * 100);
+  const members = document.getElementById("members").value.split("\n").filter(Boolean).map(l => {
+    const [name, w] = l.split(","); return { name: name.trim(), weight: w ? parseFloat(w) : 1 };
+  });
+  try { document.getElementById("out").textContent = JSON.stringify(planSplit({ totalCents, members }), null, 2); }
+  catch (e) { document.getElementById("out").textContent = "Error: " + e.message; }
+};
+</script></body></html>
